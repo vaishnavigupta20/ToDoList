@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taskr — Your Todos</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --surface2: #222222;
+      --border: #2e2e2e;
+      --border2: #3d3d3d;
+      --text: #f0ede8;
+      --text-muted: #8a8478;
+      --text-faint: #504d47;
+      --accent: #e8d5a3;
+      --accent-dim: #c4b07a;
+      --danger: #e87070;
+      --success: #7ecf9e;
+      --low: #7ec4cf;
+      --medium: #e8d5a3;
+      --high: #e87070;
+      --radius: 10px;
+      --mono: 'DM Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    /* AUTH SCREENS */
+    #auth-screen {
+      width: 100%;
+      max-width: 400px;
+      animation: fadeUp 0.4s ease;
+    }
+
+    .auth-logo {
+      font-size: 2.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+
+    .auth-logo span { color: var(--accent); }
+
+    .auth-tagline {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+    }
+
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 1.75rem;
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .auth-tab.active {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent-dim);
+    }
+
+    .field input::placeholder { color: var(--text-faint); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.8rem;
+      background: var(--accent);
+      color: #0f0f0f;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 0.5rem;
+    }
+
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .auth-error {
+      background: rgba(232, 112, 112, 0.1);
+      border: 1px solid rgba(232, 112, 112, 0.3);
+      border-radius: 8px;
+      padding: 0.7rem 1rem;
+      color: var(--danger);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    /* APP SCREEN */
+    #app-screen {
+      width: 100%;
+      max-width: 620px;
+      animation: fadeUp 0.4s ease;
+      display: none;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+
+    .app-logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .app-logo span { color: var(--accent); }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .user-name {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .btn-logout {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* ADD TODO */
+    .add-todo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+
+    .add-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .add-input:focus { border-color: var(--accent-dim); }
+    .add-input::placeholder { color: var(--text-faint); }
+
+    .priority-select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      background: var(--accent);
+      color: #0f0f0f;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.1rem;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+
+    .btn-add:hover { opacity: 0.85; }
+
+    /* FILTERS & STATS */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filters {
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .filter-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .stats {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* TODOS LIST */
+    #todos-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .todo-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: border-color 0.2s, opacity 0.2s;
+      animation: fadeUp 0.25s ease;
+    }
+
+    .todo-item.completed {
+      opacity: 0.5;
+    }
+
+    .todo-item:hover { border-color: var(--border2); }
+
+    .todo-check {
+      width: 20px;
+      height: 20px;
+      border: 1.5px solid var(--border2);
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+      background: none;
+    }
+
+    .todo-check:hover { border-color: var(--accent-dim); }
+
+    .todo-item.completed .todo-check {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .checkmark {
+      width: 10px;
+      height: 10px;
+      fill: none;
+      stroke: #0f0f0f;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      display: none;
+    }
+
+    .todo-item.completed .checkmark { display: block; }
+
+    .todo-text {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 0.875rem;
+      color: var(--text);
+      word-break: break-word;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .todo-text[contenteditable=true] {
+      background: var(--bg);
+      border-radius: 4px;
+      padding: 2px 6px;
+      border: 1px solid var(--accent-dim);
+    }
+
+    .priority-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .p-low { background: var(--low); }
+    .p-medium { background: var(--medium); }
+    .p-high { background: var(--high); }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: var(--text-faint);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 5px;
+      font-size: 1rem;
+      line-height: 1;
+      transition: color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover { color: var(--danger); }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-faint);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .empty-state p {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+
+    /* CLEAR COMPLETED */
+    .bottom-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 0.75rem;
+    }
+
+    .btn-clear {
+      background: none;
+      border: none;
+      color: var(--text-faint);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: color 0.2s;
+    }
+
+    .btn-clear:hover { color: var(--danger); }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 0.6rem 1.2rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text);
+      transition: transform 0.3s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* LOADING SPINNER */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-logo">task<span>r</span></div>
+  <div class="auth-tagline">// stay on top of things</div>
+
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">login</button>
+      <button class="auth-tab" id="tab-register" onclick="switchTab('register')">register</button>
+    </div>
+
+    <div id="auth-error" class="auth-error"></div>
+
+    <!-- LOGIN FORM -->
+    <div id="form-login">
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="you@example.com" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" />
+      </div>
+      <button class="btn-primary" id="btn-login" onclick="handleLogin()">Login</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="form-register" style="display:none">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="Your name" />
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@example.com" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="reg-password" placeholder="Min. 6 characters" />
+      </div>
+      <button class="btn-primary" id="btn-register" onclick="handleRegister()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="app-screen">
+  <div class="app-header">
+    <div class="app-logo">task<span>r</span></div>
+    <div class="user-area">
+      <span class="user-name" id="user-display"></span>
+      <button class="btn-logout" onclick="handleLogout()">logout</button>
+    </div>
+  </div>
+
+  <div class="add-todo-card">
+    <input class="add-input" id="todo-input" type="text" placeholder="What needs to be done?" maxlength="500" />
+    <select class="priority-select" id="priority-select">
+      <option value="low">low</option>
+      <option value="medium" selected>med</option>
+      <option value="high">high</option>
+    </select>
+    <button class="btn-add" onclick="handleAddTodo()">+ Add</button>
+  </div>
+
+  <div class="controls">
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">all</button>
+      <button class="filter-btn" data-filter="active" onclick="setFilter('active')">active</button>
+      <button class="filter-btn" data-filter="completed" onclick="setFilter('completed')">done</button>
+    </div>
+    <span class="stats" id="stats-display"></span>
+  </div>
+
+  <div id="todos-list"></div>
+
+  <div class="bottom-bar">
+    <button class="btn-clear" onclick="clearCompleted()">clear completed</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = '/api';
+  let token = localStorage.getItem('token');
+  let currentUser = null;
+  let currentFilter = 'all';
+
+  // ─── INIT ────────────────────────────────────────────────────────
+  async function init() {
+    if (token) {
+      try {
+        const res = await apiFetch('/auth/me');
+        currentUser = res.user;
+        showApp();
+        loadTodos();
+      } catch {
+        token = null;
+        localStorage.removeItem('token');
+        showAuth();
+      }
+    } else {
+      showAuth();
+    }
+  }
+
+  function showAuth() {
+    document.getElementById('auth-screen').style.display = 'block';
+    document.getElementById('app-screen').style.display = 'none';
+  }
+
+  function showApp() {
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'block';
+    document.getElementById('user-display').textContent = currentUser.name;
+  }
+
+  // ─── API HELPER ──────────────────────────────────────────────────
+  async function apiFetch(path, options = {}) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const res = await fetch(API + path, { ...options, headers });
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.message || 'Request failed');
+    return data;
+  }
+
+  // ─── AUTH ────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('tab-login').classList.toggle('active', isLogin);
+    document.getElementById('tab-register').classList.toggle('active', !isLogin);
+    document.getElementById('form-login').style.display = isLogin ? 'block' : 'none';
+    document.getElementById('form-register').style.display = isLogin ? 'none' : 'block';
+    hideAuthError();
+  }
+
+  function showAuthError(msg) {
+    const el = document.getElementById('auth-error');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function hideAuthError() {
+    document.getElementById('auth-error').style.display = 'none';
+  }
+
+  async function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    if (!email || !password) return showAuthError('Please fill in all fields');
+
+    const btn = document.getElementById('btn-login');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+    hideAuthError();
+
+    try {
+      const data = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
+      });
+      token = data.token;
+      currentUser = data.user;
+      localStorage.setItem('token', token);
+      showApp();
+      loadTodos();
+    } catch (err) {
+      showAuthError(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Login';
+    }
+  }
+
+  async function handleRegister() {
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    if (!name || !email || !password) return showAuthError('Please fill in all fields');
+
+    const btn = document.getElementById('btn-register');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+    hideAuthError();
+
+    try {
+      const data = await apiFetch('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ name, email, password })
+      });
+      token = data.token;
+      currentUser = data.user;
+      localStorage.setItem('token', token);
+      showApp();
+      loadTodos();
+      showToast('Welcome, ' + currentUser.name + '!');
+    } catch (err) {
+      showAuthError(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+    }
+  }
+
+  function handleLogout() {
+    token = null;
+    currentUser = null;
+    localStorage.removeItem('token');
+    document.getElementById('todos-list').innerHTML = '';
+    showAuth();
+  }
+
+  // ─── TODOS ───────────────────────────────────────────────────────
+  async function loadTodos() {
+    try {
+      const data = await apiFetch('/todos?filter=' + currentFilter);
+      renderTodos(data.todos);
+    } catch (err) {
+      showToast('Failed to load todos');
+    }
+  }
+
+  function renderTodos(todos) {
+    const list = document.getElementById('todos-list');
+
+    updateStats(todos);
+
+    if (todos.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">◇</div>
+          <p>${currentFilter === 'completed' ? 'no completed tasks yet' : currentFilter === 'active' ? 'all caught up!' : 'add your first task above'}</p>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = '';
+    todos.forEach(todo => {
+      const item = document.createElement('div');
+      item.className = 'todo-item' + (todo.completed ? ' completed' : '');
+      item.dataset.id = todo._id;
+      item.innerHTML = `
+        <button class="todo-check" onclick="toggleTodo('${todo._id}', ${todo.completed})" title="Toggle complete">
+          <svg class="checkmark" viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+        </button>
+        <span class="priority-dot p-${todo.priority}" title="${todo.priority} priority"></span>
+        <span class="todo-text" data-id="${todo._id}" ondblclick="startEdit(this, '${todo._id}')">${escHtml(todo.text)}</span>
+        <button class="btn-delete" onclick="deleteTodo('${todo._id}')" title="Delete">✕</button>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  function updateStats(todos) {
+    const active = todos.filter(t => !t.completed).length;
+    const done = todos.filter(t => t.completed).length;
+    document.getElementById('stats-display').textContent =
+      currentFilter === 'all'
+        ? `${active} left · ${done} done`
+        : `${todos.length} ${currentFilter}`;
+  }
+
+  async function handleAddTodo() {
+    const input = document.getElementById('todo-input');
+    const priority = document.getElementById('priority-select').value;
+    const text = input.value.trim();
+    if (!text) return;
+
+    try {
+      await apiFetch('/todos', {
+        method: 'POST',
+        body: JSON.stringify({ text, priority })
+      });
+      input.value = '';
+      loadTodos();
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
+  async function toggleTodo(id, wasCompleted) {
+    try {
+      await apiFetch('/todos/' + id, {
+        method: 'PUT',
+        body: JSON.stringify({ completed: !wasCompleted })
+      });
+      loadTodos();
+    } catch (err) {
+      showToast('Failed to update');
+    }
+  }
+
+  async function deleteTodo(id) {
+    try {
+      await apiFetch('/todos/' + id, { method: 'DELETE' });
+      loadTodos();
+    } catch (err) {
+      showToast('Failed to delete');
+    }
+  }
+
+  function startEdit(el, id) {
+    if (el.getAttribute('contenteditable') === 'true') return;
+    el.setAttribute('contenteditable', 'true');
+    el.focus();
+
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.collapse(false);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+
+    el.onblur = () => finishEdit(el, id);
+    el.onkeydown = (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
+      if (e.key === 'Escape') { el.setAttribute('contenteditable', 'false'); }
+    };
+  }
+
+  async function finishEdit(el, id) {
+    const newText = el.textContent.trim();
+    el.setAttribute('contenteditable', 'false');
+    if (!newText) return loadTodos();
+    try {
+      await apiFetch('/todos/' + id, {
+        method: 'PUT',
+        body: JSON.stringify({ text: newText })
+      });
+    } catch { loadTodos(); }
+  }
+
+  function setFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.filter === filter);
+    });
+    loadTodos();
+  }
+
+  async function clearCompleted() {
+    try {
+      await apiFetch('/todos', { method: 'DELETE' });
+      loadTodos();
+      showToast('Cleared completed tasks');
+    } catch (err) {
+      showToast('Failed to clear');
+    }
+  }
+
+  // ─── UTILS ──────────────────────────────────────────────────────
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  // Enter key support
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('todo-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleAddTodo();
+    });
+    document.getElementById('login-password').addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleLogin();
+    });
+    document.getElementById('reg-password').addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleRegister();
+    });
+    init();
+  });
+</script>
+</body>
+</html>
